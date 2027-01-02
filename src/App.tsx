@@ -11,16 +11,10 @@ import { AccessPolicy, AccessQueue, AccessReview, ActiveAccess } from './AccessM
 import { applyAccessAction, type AccessAction } from './access'
 import { catalogMetadata, eligibleSubmission, publicEntries } from './catalog'
 import { Workspace } from './Workspace'
+import { Collection, WorkspaceHome } from './WorkspaceHome'
 import type { Metadata } from './datasets'
 import { datasetRecords, datasetSubmissions, emptyProduction, productionKey, readProduction, validCatalogMetadata, validDraft, validFinding, validMetadata, versionNumber, type CatalogEntry, type Draft } from './production'
-import { accessPolicyPath, accessQueuePath, accessReviewPath, activeAccessPath, catalogAdminPath, catalogDetailPath, catalogReviewPath, detailPath, findingsPath, inspectPath, inspectionHistoryPath, listPath, publicCatalogPath, publicDatasetPath, publicHomePath, publicRequestPath, publicStatusPath, queuePath, registerPath, submitPath, tasksPath, workspaces } from './routes'
-
-const deferredPages = [
-  ...workspaces.flatMap(workspace => workspace.groups.flatMap(group =>
-    group.links.map(([title, route]) => [workspace.base + '/' + route, title]),
-  )).filter(([path]) => ![listPath, tasksPath, queuePath, findingsPath, inspectionHistoryPath, catalogAdminPath, publicHomePath, publicCatalogPath,
-    publicRequestPath, accessQueuePath, accessPolicyPath, activeAccessPath].includes(path)),
-]
+import { accessPolicyPath, accessQueuePath, accessReviewPath, activeAccessPath, catalogAdminPath, catalogDetailPath, catalogReviewPath, collectionPath, detailPath, findingsPath, inspectPath, inspectionHistoryPath, listPath, producerHomePath, publicCatalogPath, publicDatasetPath, publicHomePath, publicRequestPath, publicStatusPath, queuePath, registerPath, stewardHomePath, submitPath, tasksPath } from './routes'
 
 function App() {
   const [state, setState] = useState(readProduction)
@@ -175,9 +169,9 @@ function App() {
         <Route path={accessReviewPath + '/:objectId'} element={<AccessReview state={state} change={changeAccess} />} />
         <Route path={activeAccessPath} element={<ActiveAccess state={state} change={changeAccess} />} />
         <Route path={accessPolicyPath} element={<AccessPolicy />} />
-        {deferredPages.map(([path, title]) => <Route key={path} path={path} element={
-          <><div className="page-heading"><h1>{title}</h1></div><Feedback title="Belum diimplementasikan"><p>Halaman ini tersedia pada batch prototipe berikutnya.</p></Feedback></>
-        } />)}
+        <Route path={producerHomePath} element={<WorkspaceHome datasets={records} state={state} />} />
+        <Route path={stewardHomePath} element={<WorkspaceHome steward datasets={records} state={state} />} />
+        <Route path={collectionPath} element={<Collection datasets={records} />} />
         <Route path="*" element={<Feedback title="Halaman tidak ditemukan"><Button asChild><Link to={listPath}>Buka Daftar Dataset</Link></Button></Feedback>} />
       </Routes>
     </Workspace>

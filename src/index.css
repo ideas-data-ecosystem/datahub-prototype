@@ -53,6 +53,7 @@ main { @apply flex min-w-0 flex-col; min-height: 80vh; }
 .breadcrumb svg { @apply size-3.5; }
 .breadcrumb a { @apply underline; }
 .page-heading { @apply mb-6 flex flex-wrap items-end justify-between gap-4; }
+.page-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .page-heading p, .table-intro p, .detail-panel > p, .feedback p, .empty-results p { @apply mt-1 text-muted-foreground; }
 .stats { @apply mb-6 grid grid-cols-5 gap-4; }
 .stats [data-slot="card"], .dataset-table { @apply py-0; }
@@ -67,6 +68,7 @@ main { @apply flex min-w-0 flex-col; min-height: 80vh; }
 .search svg { @apply pointer-events-none absolute left-3 top-2.5 text-muted-foreground; }
 .search input { @apply pl-9; }
 .table-scroll { @apply overflow-x-auto; }
+.table-scroll:focus-visible { outline-offset: -2px; }
 .table-scroll > [data-slot="table-container"] { overflow: visible; }
 .table-scroll table thead { @apply bg-muted; }
 .table-scroll th, .table-scroll td { @apply px-5 py-3; }
@@ -79,8 +81,8 @@ main { @apply flex min-w-0 flex-col; min-height: 80vh; }
 .feedback svg { @apply text-primary; }
 .dataset-id { @apply mb-2 flex items-center gap-3 text-muted-foreground; }
 .tabs-scroll { @apply max-w-full overflow-x-auto px-1 py-1; }
-.detail-panel { @apply grid gap-3; }
-.detail-panel dl { @apply grid grid-cols-[max-content_1fr] gap-x-5 gap-y-2; }
+.detail-panel { @apply grid min-w-0 gap-3; overflow-wrap: anywhere; }
+.detail-panel dl { @apply grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2; }
 .detail-panel dt { @apply text-muted-foreground; }
 .metadata-form { @apply grid max-w-xl gap-4; }
 .metadata-form label, .metadata-form > div { @apply grid justify-items-start gap-1.5; }
@@ -103,9 +105,14 @@ footer button { @apply ml-auto; }
   .masthead { @apply flex-wrap gap-2 px-3; }
   .persona { @apply ml-0 w-full; }
   .persona-name { @apply text-left; }
-  .persona [role="combobox"] { @apply ml-auto; }
+  .persona [role="combobox"] { @apply ml-auto min-w-0; }
+  .persona [data-slot="select-value"] { @apply truncate; }
   .content, footer { @apply px-4; }
   .filters, .table-intro { @apply px-3; }
   .search { @apply basis-full; }
+  .tabs-scroll [role="tablist"] { @apply h-auto max-w-full flex-wrap justify-start; }
+  .tabs-scroll [role="tab"] { @apply min-h-10 flex-none; }
+  .masthead button, .navigation a, main [data-slot="button"], main [role="combobox"] { @apply min-h-10; }
+  label:has(> input[type="checkbox"]) { @apply min-h-6; }
   h1 { @apply text-2xl; }
 }

@@ -34,7 +34,7 @@ test('production list discovers records with keyboard filters and recovers from 
   await page.getByRole('link', { name: 'Registrasi Dataset' }).click()
   await expect(page.getByRole('heading', { name: 'Registrasi Dataset' })).toBeVisible()
   await page.getByRole('link', { name: 'Pengumpulan Data' }).click()
-  await expect(page.getByRole('heading', { name: 'Belum diimplementasikan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pengumpulan Data' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -50,7 +50,7 @@ test('metadata survives refresh and persona switching, and confirmation restores
   await persona.click()
   await page.getByRole('option', { name: 'Wali Data Sektoral' }).click()
   await expect(page).toHaveURL(/\/govhome$/)
-  await expect(page.getByRole('link', { name: 'Antrean Pemeriksaan' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Antrean Pemeriksaan', exact: true })).toBeVisible()
   await persona.click()
   await page.getByRole('option', { name: 'Pengguna Data Eksternal' }).click()
   await expect(page).toHaveURL(/\/pubhome$/)

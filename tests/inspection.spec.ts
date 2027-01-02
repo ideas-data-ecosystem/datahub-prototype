@@ -72,7 +72,7 @@ test('steward findings create a producer task and the corrected version receives
 
   await persona.click()
   await page.getByRole('option', { name: 'Wali Data Sektoral' }).click()
-  await page.getByRole('link', { name: 'Antrean Pemeriksaan' }).click()
+  await page.getByRole('link', { name: 'Antrean Pemeriksaan', exact: true }).click()
   await expect(page.getByRole('row').filter({ hasText: 'Diajukan ulang' })).toContainText('v2')
   await page.getByRole('link', { name: 'Buka pemeriksaan' }).click()
   await expect(page.getByText('Skor kelengkapan simulasi: 100% (2 dari 2 sel terisi)')).toBeVisible()

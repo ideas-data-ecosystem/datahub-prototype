@@ -1,13 +1,23 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Database, Menu, RotateCcw, Search } from 'lucide-react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
-import { publicCatalogPath, workspaces } from './routes'
+import { accessReviewPath, catalogDetailPath, catalogReviewPath, detailPath, inspectPath, publicCatalogPath, publicDatasetPath, publicStatusPath, registerPath, submitPath, workspaces } from './routes'
+
+const sectionRoutes: Record<string, string[]> = {
+  datasetlist: [detailPath + '/', registerPath],
+  collection: [submitPath + '/'],
+  inspectqueue: [inspectPath + '/'],
+  catalogadmin: [catalogDetailPath + '/', catalogReviewPath + '/'],
+  accessqueue: [accessReviewPath + '/'],
+  pubcatalog: [publicDatasetPath + '/'],
+  pubrequest: [publicStatusPath + '/'],
+}
 
 function CatalogSearch({ initialQuery }: { initialQuery: string }) {
   const [query, setQuery] = useState(initialQuery)
@@ -29,18 +39,34 @@ export function Workspace({ children, reset }: { children: ReactNode; reset: () 
   const isPublic = workspace.key === 'public'
   const [menuOpen, setMenuOpen] = useState(false)
   const [resetMessage, setResetMessage] = useState('')
+  const main = useRef<HTMLElement>(null)
+  const previousPath = useRef(location.pathname)
+  const drawerNavigation = useRef(false)
+  useEffect(() => {
+    if (previousPath.current === location.pathname) return
+    previousPath.current = location.pathname
+    main.current?.focus()
+  }, [location.pathname])
   const searchQuery = location.pathname === publicCatalogPath ? new URLSearchParams(location.search).get('q') ?? '' : ''
   const navigation = (
     <nav aria-label="Navigasi ruang kerja" className="navigation">
       {workspace.groups.map(group => (
         <div key={group.title}>
           {group.title && <p className="nav-group">{group.title}</p>}
-          {group.links.map(([label, route]) => (
-            <NavLink key={route} to={workspace.base + '/' + route} onClick={() => setMenuOpen(false)}
-              className={({ isActive }) => isActive || (route === 'datasetlist' && location.pathname.startsWith('/workspace/02/dataset/')) ? 'active' : undefined}>
+          {group.links.map(([label, route]) => {
+            const path = workspace.base + '/' + route
+            const inSection = sectionRoutes[route]?.some(section => section.endsWith('/')
+              ? location.pathname.startsWith(section) : location.pathname === section)
+            const isPage = location.pathname === path
+            return <Link key={route} to={path} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              drawerNavigation.current = menuOpen && path !== location.pathname
+              setMenuOpen(false)
+            }} aria-current={isPage ? 'page' : inSection ? 'location' : undefined}
+              className={isPage || inSection ? 'active' : undefined}>
               {label}
-            </NavLink>
-          ))}
+            </Link>
+          })}
         </div>
       ))}
     </nav>
@@ -48,12 +74,17 @@ export function Workspace({ children, reset }: { children: ReactNode; reset: () 
 
   return (
     <div className={isPublic ? 'portal' : 'operations'}>
-      <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus() }}>Ke konten utama</a>
+      <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Ke konten utama</a>
       <header className="masthead">
         {!isPublic && <div className="mobile-menu">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Buka navigasi"><Menu /></Button></SheetTrigger>
-            <SheetContent side="left" className="p-5">
+            <SheetContent side="left" className="overflow-y-auto p-5" onCloseAutoFocus={event => {
+              if (!drawerNavigation.current) return
+              drawerNavigation.current = false
+              event.preventDefault()
+              main.current?.focus()
+            }}>
               <SheetTitle>{workspace.title}</SheetTitle>
               <SheetDescription>Navigasi prototipe</SheetDescription>
               {navigation}
@@ -80,7 +111,7 @@ export function Workspace({ children, reset }: { children: ReactNode; reset: () 
         <div className="workspace-context"><small>Workspace</small><strong>{workspace.title}</strong><span>Organisasi Nusantara · Simulasi</span></div>
         {navigation}
       </aside>}
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} ref={main}>
         <div className="content">
           {isPublic && <CatalogSearch key={searchQuery} initialQuery={searchQuery} />}
           {children}
